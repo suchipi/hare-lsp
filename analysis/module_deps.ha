@@ -162,7 +162,13 @@ fn collect_imports(dir: str) [][]str = {
 			break;
 		};
 		if (entry.name == "." || entry.name == "..") continue;
-		if (!fs::isfile(entry.ftype)) continue;
+		const file_mode = match (fs::dirent_type(it, &entry)) {
+		case let m: fs::mode =>
+			yield m;
+		case fs::error =>
+			break;
+		};
+		if (!fs::isfile(file_mode)) continue;
 		if (!strings::hassuffix(entry.name, ".ha")) continue;
 		if (has_test_tag(entry.name)) continue;
 		const path = strings::concat(dir, "/", entry.name)!;

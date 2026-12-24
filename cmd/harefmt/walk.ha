@@ -166,7 +166,13 @@ export fn descend(
 
 		const abs = strings::concat(dir, "/", ent.name)!;
 		defer free(abs);
-		const cl = classify(abs, ent.ftype);
+		const file_mode = match (fs::dirent_type(it, &ent)) {
+		case let m: fs::mode =>
+			yield m;
+		case fs::error =>
+			break;
+		};
+		const cl = classify(abs, file_mode);
 		const is_dir_like =
 			cl == classification::DIR || cl == classification::SYMLINK_DIR;
 		if (gitignore::evaluate_layers(stack, abs, is_dir_like)) continue;

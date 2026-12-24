@@ -68,10 +68,16 @@ fn walk_dir(root: str, rel: str, out: *[]str) void = {
 
 		const child_rel = if (rel == "") strings::dup(ent.name)!
 			else strings::concat(rel, "/", ent.name)!;
-		if (fs::isdir(ent.ftype)) {
+		const file_mode = match (fs::dirent_type(it, &ent)) {
+		case let m: fs::mode =>
+			yield m;
+		case fs::error =>
+			break;
+		};
+		if (fs::isdir(file_mode)) {
 			walk_dir(root, child_rel, out);
 			free(child_rel);
-		} else if (fs::isfile(ent.ftype) && strings::hassuffix(ent.name, ".ha")) {
+		} else if (fs::isfile(file_mode) && strings::hassuffix(ent.name, ".ha")) {
 			let cur = *out;
 			append(cur, child_rel)!;
 			*out = cur;
