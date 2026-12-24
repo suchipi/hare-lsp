@@ -1176,7 +1176,7 @@ fn walk_for_local(
 		for (let i = 0z; i < len(b.bindings); i += 1) {
 			const bd = &b.bindings[i];
 			for (let j = 0z; j < len(bd.names); j += 1) {
-				if (bd.names[j] != name) continue;
+				if (bd.names[j].0 != name) continue;
 				return render_local_binding(srv, doc, data, b.kind, bd);
 			};
 		};
@@ -1245,7 +1245,7 @@ fn walk_for_local(
 			// *body*, so the header is checked separately; without this
 			// a hover on the declared name falls through to a same-named
 			// workspace symbol.
-			if (mc.name == name) {
+			if (mc.name.0 == name) {
 				match (match_case_name_range(data, mc)) {
 				case let nr: (size, size) =>
 					if (off >= nr.0 && off <= nr.1) {
@@ -1255,7 +1255,7 @@ fn walk_for_local(
 				};
 			};
 			const in_case = case_contains(mc.exprs, off);
-			if (in_case && mc.name == name) {
+			if (in_case && mc.name.0 == name) {
 				return render_match_case_binding(mc);
 			};
 			if (!in_case) continue;
@@ -1362,7 +1362,7 @@ fn render_local_binding(
 			case => void;
 			};
 		};
-		match (memio::concat(&buf, b.names[i])) {
+		match (memio::concat(&buf, b.names[i].0)) {
 		case size => void;
 		case => void;
 		};
@@ -1876,7 +1876,7 @@ fn walk_for_local_binding_node(
 		for (let i = 0z; i < len(b.bindings); i += 1) {
 			const bd = &b.bindings[i];
 			for (let j = 0z; j < len(bd.names); j += 1) {
-				if (bd.names[j] != name) continue;
+				if (bd.names[j].0 != name) continue;
 				return bd;
 			};
 		};
@@ -2047,7 +2047,7 @@ fn type_of_case_value_expr(
 	case let a: ast::access_expr =>
 		match (a) {
 		case let id: ast::access_identifier =>
-			if (len(id) == 1 && len(mc.name) > 0 && id[0] == mc.name) {
+			if (len(id) == 1 && len(mc.name.0) > 0 && id[0] == mc.name.0) {
 				return render_case_binding_type(mc);
 			};
 		case => void;
@@ -2822,7 +2822,7 @@ fn match_case_name_range(
 	data: []u8,
 	mc: *ast::match_case,
 ) ((size, size) | void) = {
-	if (len(mc.name) == 0) return void;
+	if (len(mc.name.0) == 0) return void;
 	const t = match (mc._type) {
 	case let t: *ast::_type =>
 		yield t;
@@ -2839,9 +2839,9 @@ fn match_case_name_range(
 	// Whitespace between the name and the `:`.
 	for (i > 0 && is_ws_byte(data[i - 1])) i -= 1;
 	const name_end = i;
-	if (name_end < len(mc.name)) return void;
-	const name_start = name_end - len(mc.name);
-	if (!bytes::equal(data[name_start..name_end], strings::toutf8(mc.name))) {
+	if (name_end < len(mc.name.0)) return void;
+	const name_start = name_end - len(mc.name.0);
+	if (!bytes::equal(data[name_start..name_end], strings::toutf8(mc.name.0))) {
 		return void;
 	};
 	return (name_start, name_end);
@@ -2897,7 +2897,7 @@ fn walk_case_exprs(
 fn render_match_case_binding(mc: *ast::match_case) str = {
 	let buf = memio::dynamic();
 	defer lsp::safe_close(&buf);
-	match (memio::concat(&buf, "(match binding) ", mc.name, ": ")) {
+	match (memio::concat(&buf, "(match binding) ", mc.name.0, ": ")) {
 	case size => void;
 	case =>
 		return strings::dup("(match binding)")!;

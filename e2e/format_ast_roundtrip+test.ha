@@ -32,6 +32,7 @@ use os;
 use os::exec;
 use rt;
 use strings;
+use sys;
 
 // Path to the formatter binary, resolved relative to the test's
 // working directory (the repo root when invoked via `make test`).
@@ -378,10 +379,11 @@ fn walk_ast_dir(root: str, rel: str, out: *[]str) void = {
 
 		const child_rel = if (rel == "") strings::dup(ent.name)!
 			else strings::concat(rel, "/", ent.name)!;
-		if (fs::isdir(ent.ftype)) {
+		const file_mode = fs::dirent_type(it, &ent)!;
+		if (fs::isdir(file_mode)) {
 			walk_ast_dir(root, child_rel, out);
 			free(child_rel);
-		} else if (fs::isfile(ent.ftype) && strings::hassuffix(ent.name, ".ha")) {
+		} else if (fs::isfile(file_mode) && strings::hassuffix(ent.name, ".ha")) {
 			let cur = *out;
 			append(cur, child_rel)!;
 			*out = cur;
@@ -399,7 +401,7 @@ fn walk_ast_dir(root: str, rel: str, out: *[]str) void = {
 // fd, which is what we're trying to avoid but also what the test
 // would catch (it would hang).
 fn set_cloexec(fd: io::file) void = {
-	const _ = rt::fcntl(fd, rt::F_SETFD, rt::FD_CLOEXEC);
+	const _ = sys::fcntl(fd, sys::F_SETFD, sys::FD_CLOEXEC);
 };
 
 fn read_ast_file(root: str, rel: str) ([]u8 | void) = {

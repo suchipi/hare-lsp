@@ -309,12 +309,18 @@ fn walk_collect(dir: str, out: *[]str) void = {
 		};
 		if (entry.name == "." || entry.name == "..") continue;
 		const sub = strings::concat(dir, "/", entry.name)!;
-		if (fs::isdir(entry.ftype)) {
+		const file_mode = match (fs::dirent_type(it, &entry)) {
+		case let m: fs::mode =>
+			yield m;
+		case fs::error =>
+			break;
+		};
+		if (fs::isdir(file_mode)) {
 			walk_collect(sub, out);
 			free(sub);
 			continue;
 		};
-		if (!fs::isfile(entry.ftype)) {
+		if (!fs::isfile(file_mode)) {
 			free(sub);
 			continue;
 		};
