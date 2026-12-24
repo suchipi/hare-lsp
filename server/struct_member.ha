@@ -1133,7 +1133,7 @@ fn walk_for_binding_type(
 		for (let i = 0z; i < len(b.bindings); i += 1) {
 			const bd = &b.bindings[i];
 			for (let j = 0z; j < len(bd.names); j += 1) {
-				if (bd.names[j] != name) continue;
+				if (bd.names[j].0 != name) continue;
 				return binding_type(s, doc, su, bd, depth);
 			};
 		};
@@ -1186,7 +1186,7 @@ fn walk_for_binding_type(
 		for (let i = 0z; i < len(m.cases); i += 1) {
 			const mc = &m.cases[i];
 			if (!mc_contains(mc.exprs, off)) continue;
-			if (mc.name == name) {
+			if (mc.name.0 == name) {
 				match (mc._type) {
 				case let t: *ast::_type =>
 					return located_type {
@@ -1282,9 +1282,9 @@ fn for_binding_and_kind(
 
 // @param names: borrowed
 // @param name: borrowed
-fn index_of_binding_name(names: []str, name: str) (size | void) = {
+fn index_of_binding_name(names: [](str, hare::ast::location), name: str) (size | void) = {
 	for (let i = 0z; i < len(names); i += 1) {
-		if (names[i] == name) return i;
+		if (names[i].0 == name) return i;
 	};
 	return void;
 };

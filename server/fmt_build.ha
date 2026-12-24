@@ -1497,12 +1497,12 @@ fn build_binding_expr(b: *ast::binding_expr, bc: *build_ctx, op: str) doc = {
 		case 0 =>
 			append(items, text("_"))!;
 		case 1 =>
-			append(items, text(bi.names[0]))!;
+			append(items, text(bi.names[0].0))!;
 		case =>
 			append(items, text("("))!;
 			for (let j = 0z; j < len(bi.names); j += 1) {
 				const n = bi.names[j];
-				append(items, text(if (n == "") "_" else n))!;
+				append(items, text(if (n.0 == "") "_" else n.0))!;
 				if (j + 1 < len(bi.names)) {
 					append(items, text(", "))!;
 				};
@@ -1895,13 +1895,13 @@ fn build_match_expr(
 		append(inner, hardline())!;
 		const cs = &m.cases[i];
 		append(inner, text("case"))!;
-		if (len(cs.name) > 0) {
+		if (len(cs.name.0) > 0) {
 			append(inner, text(" let "))!;
-			append(inner, text(cs.name))!;
+			append(inner, text(cs.name.0))!;
 		};
 		match (cs._type) {
 		case let t: *ast::_type =>
-			if (len(cs.name) > 0) {
+			if (len(cs.name.0) > 0) {
 				append(inner, text(":"))!;
 			};
 			append(inner, text(" "))!;

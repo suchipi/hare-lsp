@@ -347,12 +347,12 @@ fn walk_expr(g: *scope_graph, scope: *scope_node, e: *ast::expr) void = {
 			const bd = &b.bindings[i];
 			for (let j = 0z; j < len(bd.names); j += 1) {
 				const n = bd.names[j];
-				if (n == "_") continue;
+				if (n.0 == "_") continue;
 				const nloc = ast::location {
 					start = e.loc.start,
 					end = e.loc.start,
 				};
-				add_binding(scope, n, kind, nloc, bstart, scope_end);
+				add_binding(scope, n.0, kind, nloc, bstart, scope_end);
 			};
 			walk_expr(g, scope, bd.init);
 		};
@@ -524,14 +524,14 @@ fn walk_match_case(
 ) void = {
 	const (cstart, cend) = case_expr_range(mc.exprs);
 	const cscope = push_scope(g, scope, cstart, cend);
-	if (len(mc.name) > 0) {
+	if (len(mc.name.0) > 0) {
 		// The case binding's name_span is approximated at the case
 		// scope's start; we don't have a precise span for it.
 		const nloc = ast::location {
 			start = lex_loc_at(cstart),
 			end = lex_loc_at(cstart),
 		};
-		add_binding(cscope, mc.name, binding_kind::MATCH_BINDING, nloc, cstart,
+		add_binding(cscope, mc.name.0, binding_kind::MATCH_BINDING, nloc, cstart,
 			cend);
 	};
 	for (let j = 0z; j < len(mc.exprs); j += 1) {
